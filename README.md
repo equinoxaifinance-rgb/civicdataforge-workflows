@@ -3,9 +3,9 @@
 Free, production-ready **n8n JSON workflow templates** and **Apify MCP configs** for B2B lead generation, paid ad intelligence, Amazon FBA defect monitoring, and US public-record pipelines.
 
 ## 1-Click n8n Templates (`templates/`)
-Import any `.json` file directly into n8n (**Workflows → Import from File**), set `APIFY_TOKEN` + `SLACK_WEBHOOK_URL`, and turn on the schedule:
+Import any `.json` file directly into n8n (**Workflows → Import from File**) and connect native n8n Credentials:
 
-1. [`01-reddit-buying-intent-to-slack.json`](./templates/01-reddit-buying-intent-to-slack.json) — **Hourly Reddit Buying-Intent Lead Radar → Slack** (`$0.90/1k`, zero duplicates via `onlyNewPosts: true`)
+1. [`01-reddit-buying-intent-to-slack.json`](./templates/01-reddit-buying-intent-to-slack.json) — **Reddit Buying-Intent Lead Radar: Pre-Scored AI Replies, Sheets CRM & Slack** (`$0.90/1k` raw · `+$1.00/1k` deterministic intent classifier before OpenAI runs, server-side `watchlist` dedup + comment-grounded reply drafting + Hot/Warm Sheets logging + `Error Trigger`)
 2. [`02-amazon-fba-defect-spike-to-slack.json`](./templates/02-amazon-fba-defect-spike-to-slack.json) — **Weekly Amazon FBA Defect-Spike Early Warning → Slack** (Zero login cookies required; tracks 5★ histogram + aspect pos/neg jumps)
 3. [`03-high-ticket-building-permits-10-cities.json`](./templates/03-high-ticket-building-permits-10-cities.json) — **Daily $50k+ US Building Permit Leads (10 Cities) → CRM/Slack** (`$2.00/1k` across NYC, Chicago, LA, Dallas, Austin, Seattle, SF, DC Metro, New Orleans, Cincinnati)
 4. [`04-competitor-ads-google-linkedin-spy.json`](./templates/04-competitor-ads-google-linkedin-spy.json) — **Weekly Competitor Ad & Tech-Stack Spy (Google + LinkedIn) → Slack** (`$1.20–$1.50/1k` flat all-in)
