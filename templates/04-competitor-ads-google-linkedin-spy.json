@@ -1,0 +1,79 @@
+{
+  "name": "Weekly Competitor Ad & Tech-Stack Spy (Google + LinkedIn) → Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "weeks", "weeksInterval": 1 }] }
+      },
+      "id": "trigger-weekly",
+      "name": "Every Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/civicdataforge~google-ads-transparency-all-in/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"domains\": [\"hubspot.com\"],\n  \"region\": \"2840\",\n  \"maxAdsPerTarget\": 20,\n  \"auditLandingPage\": true\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "apify-gads",
+      "name": "Scrape Google Ads Transparency ($1.50/1k)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/civicdataforge~linkedin-ad-change-watch/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"keyword\": \"hubspot\",\n  \"maxAds\": 20,\n  \"mode\": \"watch\",\n  \"watchlist\": \"n8n-competitor-ads\",\n  \"enrichLandingPage\": true\n}",
+        "options": { "timeout": 180000 }
+      },
+      "id": "apify-liads",
+      "name": "Scrape LinkedIn Ad Changes ($1.20/1k)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `📣 *Competitor Ad Update*: ${$json.advertiserName || $json.domain}\\n*Format*: ${$json.adFormat || $json.format}\\n*Tech Stack*: ${($json.detectedTechStack || []).join(', ') || 'n/a'}\\n*URL*: ${$json.adDetailUrl || $json.transparencyUrl}` }) }}"
+      },
+      "id": "slack-ads",
+      "name": "Post Ad Intel to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Every Monday": {
+      "main": [[
+        { "node": "Scrape Google Ads Transparency ($1.50/1k)", "type": "main", "index": 0 },
+        { "node": "Scrape LinkedIn Ad Changes ($1.20/1k)", "type": "main", "index": 0 }
+      ]]
+    },
+    "Scrape Google Ads Transparency ($1.50/1k)": { "main": [[{ "node": "Post Ad Intel to Slack", "type": "main", "index": 0 }]] },
+    "Scrape LinkedIn Ad Changes ($1.20/1k)": { "main": [[{ "node": "Post Ad Intel to Slack", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true }
+}

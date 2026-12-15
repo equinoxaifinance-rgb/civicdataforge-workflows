@@ -1,0 +1,54 @@
+{
+  "name": "Daily $50k+ US Building Permit Leads (10 Cities) → Webhook/CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] }
+      },
+      "id": "trigger-daily",
+      "name": "Every Morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/civicdataforge~permit-milestone-leads/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"city\": \"chicago\",\n  \"minEstimatedCost\": 50000,\n  \"limit\": 50,\n  \"includeStreet\": true\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "apify-permits",
+      "name": "Fetch $50k+ Building Permits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CRM_OR_SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `🏗️ *High-Ticket Permit Lead (${$json.city.toUpperCase()})*\\n*Address*: ${$json.projectStreet}\\n*Est. Value*: $${($json.estimatedCost || 0).toLocaleString()}\\n*Trade*: ${$json.trade}\\n*Scope*: ${($json.description || '').slice(0, 220)}` }) }}"
+      },
+      "id": "push-crm",
+      "name": "Deliver Lead to CRM / Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Every Morning": { "main": [[{ "node": "Fetch $50k+ Building Permits", "type": "main", "index": 0 }]] },
+    "Fetch $50k+ Building Permits": { "main": [[{ "node": "Deliver Lead to CRM / Slack", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Daily New ATS Tech & Sales Jobs (5 Platforms) → Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] }
+      },
+      "id": "trigger-daily",
+      "name": "Every Day",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/civicdataforge~job-feed-cleanup/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"boards\": [\"greenhouse:stripe\", \"ashby:notion\", \"lever:palantir\"],\n  \"keyword\": \"engineer\",\n  \"maxJobsPerBoard\": 50,\n  \"watchlist\": \"n8n-daily-jobs\",\n  \"onlyNewSinceLastRun\": true\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "apify-ats",
+      "name": "Scrape Brand-New ATS Jobs ($1.00/1k)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `💼 *New Open Role (${$json.board})*: ${$json.employerTitle}\\n*Apply*: ${$json.employerPostingUrl || $json.sourceUrl}` }) }}"
+      },
+      "id": "slack-jobs",
+      "name": "Send New Role Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Every Day": { "main": [[{ "node": "Scrape Brand-New ATS Jobs ($1.00/1k)", "type": "main", "index": 0 }]] },
+    "Scrape Brand-New ATS Jobs ($1.00/1k)": { "main": [[{ "node": "Send New Role Alert", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true }
+}

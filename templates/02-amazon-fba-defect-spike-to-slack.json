@@ -1,0 +1,69 @@
+{
+  "name": "Weekly Amazon FBA Defect-Spike Early Warning → Slack (Zero Login)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "weeks", "weeksInterval": 1 }] }
+      },
+      "id": "trigger-weekly",
+      "name": "Every Week",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/civicdataforge~amazon-review-defect-alerts/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [{ "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"asins\": [\"B09G9FPHY6\"],\n  \"marketplace\": \"US\",\n  \"watchlist\": \"fba-brand-monitor\",\n  \"maxReviewsPerAsin\": 25\n}",
+        "options": { "timeout": 180000 }
+      },
+      "id": "apify-amazon",
+      "name": "Run Zero-Login Amazon Defect Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.changeStatus }}", "operation": "notEqual", "value2": "stable" }
+          ]
+        }
+      },
+      "id": "check-spike",
+      "name": "Spike or First Baseline?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `⚠️ *Amazon ASIN Defect Audit (${$json.asin} — ${$json.changeStatus})*\\n*Rating*: ${$json.overallRating}★ (${$json.totalRatingsCount} ratings | 1★: ${$json.starHistogram?.['1_star_pct'] ?? '?'}%)\\n*Top Aspects*: ${($json.aspectInsights || []).map(a => a.aspect + ' (' + a.positiveMentions + ' pos / ' + a.negativeMentions + ' neg)').join(' · ')}\\n*Customers Say*: ${($json.customersSay || '').slice(0, 260)}` }) }}"
+      },
+      "id": "slack-amazon",
+      "name": "Send Slack Defect Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 240]
+    }
+  ],
+  "connections": {
+    "Every Week": { "main": [[{ "node": "Run Zero-Login Amazon Defect Audit", "type": "main", "index": 0 }]] },
+    "Run Zero-Login Amazon Defect Audit": { "main": [[{ "node": "Spike or First Baseline?", "type": "main", "index": 0 }]] },
+    "Spike or First Baseline?": { "main": [[{ "node": "Send Slack Defect Alert", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true }
+}

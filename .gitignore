@@ -1,0 +1,6 @@
+# Keep private launch drafts local — never commit to public repo
+launch-pack/
+node_modules/
+.env
+.env.*
+*.log
