@@ -3,13 +3,23 @@
   "nodes": [
     {
       "parameters": {
-        "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] }
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
       },
       "id": "trigger-daily",
       "name": "Every Morning",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -17,18 +27,28 @@
         "url": "https://api.apify.com/v2/acts/civicdataforge~permit-milestone-leads/run-sync-get-dataset-items",
         "sendQuery": true,
         "queryParameters": {
-          "parameters": [{ "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }]
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\n  \"city\": \"chicago\",\n  \"minEstimatedCost\": 50000,\n  \"limit\": 50,\n  \"includeStreet\": true\n}",
-        "options": { "timeout": 120000 }
+        "options": {
+          "timeout": 120000
+        }
       },
       "id": "apify-permits",
       "name": "Fetch $50k+ Building Permits",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300]
+      "position": [
+        480,
+        300
+      ]
     },
     {
       "parameters": {
@@ -42,13 +62,88 @@
       "name": "Deliver Lead to CRM / Slack",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [760, 300]
+      "position": [
+        760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## High-Ticket Building Permit Leads (10 US Cities)\n\nExtracts newly filed construction & building permits (`$50k+` valuation) across 10 major US cities every morning and routes them to Slack or your CRM.\n\n### Quick Setup (2 min)\n1. Add your **Apify API token** in `Fetch $50k+ Building Permits`.\n2. Choose your target cities and minimum valuation threshold.\n3. Point `Deliver Lead to CRM / Slack` to your webhook.",
+        "height": 380,
+        "width": 340,
+        "color": 4
+      },
+      "id": "cff3383c-c5d7-4bdb-a5ab-d06b51b4ee60",
+      "name": "Sticky Note — Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 1: Fetch Municipal Permits\n- **Every Morning** runs before business hours.\n- **Fetch $50k+ Building Permits** calls `civicdataforge~permit-milestone-leads` (`$2/1k`) across NYC, Chicago, LA, Dallas, Austin, Seattle, SF, DC Metro, New Orleans, and Cincinnati.",
+        "height": 220,
+        "width": 460,
+        "color": 5
+      },
+      "id": "33dd63d5-413e-4daa-a24c-190eee5e8ac2",
+      "name": "Sticky Note — Daily Permit Pull",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        210,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 2: Deliver to Sales / CRM\n- **Deliver Lead to CRM / Slack** sends street address, trade category, contractor name, and declared valuation straight to your sales team.",
+        "height": 220,
+        "width": 340,
+        "color": 6
+      },
+      "id": "3a74e82d-90d2-4122-a9dc-04c6cecb43f5",
+      "name": "Sticky Note — Lead Routing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        20
+      ]
     }
   ],
   "connections": {
-    "Every Morning": { "main": [[{ "node": "Fetch $50k+ Building Permits", "type": "main", "index": 0 }]] },
-    "Fetch $50k+ Building Permits": { "main": [[{ "node": "Deliver Lead to CRM / Slack", "type": "main", "index": 0 }]] }
+    "Every Morning": {
+      "main": [
+        [
+          {
+            "node": "Fetch $50k+ Building Permits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch $50k+ Building Permits": {
+      "main": [
+        [
+          {
+            "node": "Deliver Lead to CRM / Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
-  "meta": { "templateCredsSetupCompleted": true }
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
 }

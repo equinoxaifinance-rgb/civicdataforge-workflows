@@ -3,13 +3,23 @@
   "nodes": [
     {
       "parameters": {
-        "rule": { "interval": [{ "field": "hours", "hoursInterval": 1 }] }
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
       },
       "id": "trigger-hourly",
       "name": "Every Hour",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -17,24 +27,38 @@
         "url": "https://api.apify.com/v2/acts/civicdataforge~reddit-buying-intent-fast-scraper/run-sync-get-dataset-items",
         "sendQuery": true,
         "queryParameters": {
-          "parameters": [{ "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }]
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
         },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\n  \"subreddits\": [\"smallbusiness\", \"SaaS\", \"entrepreneur\"],\n  \"queries\": [\"looking for alternative to\", \"recommend a tool\"],\n  \"sort\": \"new\",\n  \"timeRange\": \"day\",\n  \"maxPostsPerSource\": 25,\n  \"classifyBuyingIntent\": true,\n  \"minIntentScore\": 30,\n  \"watchlist\": \"n8n-sales-radar\",\n  \"onlyNewPosts\": true\n}",
-        "options": { "timeout": 120000 }
+        "options": {
+          "timeout": 120000
+        }
       },
       "id": "apify-reddit",
       "name": "Scrape New High-Intent Reddit Leads",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300]
+      "position": [
+        480,
+        300
+      ]
     },
     {
       "parameters": {
         "conditions": {
           "number": [
-            { "value1": "={{ $json.buyingIntent?.intentScore || 0 }}", "operation": "largerEqual", "value2": 30 }
+            {
+              "value1": "={{ $json.buyingIntent?.intentScore || 0 }}",
+              "operation": "largerEqual",
+              "value2": 30
+            }
           ]
         }
       },
@@ -42,7 +66,10 @@
       "name": "Score >= 30?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [740, 300]
+      "position": [
+        740,
+        300
+      ]
     },
     {
       "parameters": {
@@ -56,14 +83,100 @@
       "name": "Send Slack Lead Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1000, 240]
+      "position": [
+        1000,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Reddit Buying-Intent Lead Alerts\n\nAutomatically monitors target subreddits for high-intent buyer posts (asking for alternatives, tool recommendations, or complaining about competitors) and sends qualified leads to Slack.\n\n### Quick Setup (2 min)\n1. Set your **Apify API token** in the `Scrape New High-Intent Reddit Leads` node.\n2. Edit the `queries` and `subreddits` arrays to match your niche.\n3. Paste your **Slack Incoming Webhook URL** in `Send Slack Lead Alert`.\n\n**Cost:** `$0.90/1k` posts (zero duplicate re-alerts via `onlyNewPosts: true`).",
+        "height": 380,
+        "width": 340,
+        "color": 4
+      },
+      "id": "251433a9-7edc-4c2e-8aa5-494a886b2598",
+      "name": "Sticky Note — Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 1: Schedule & Scrape New Posts\n- **Every Hour** runs automatically on your chosen cadence.\n- **Scrape New High-Intent Reddit Leads** calls `civicdataforge~reddit-buying-intent-fast-scraper` with deterministic 0–100 buying-intent scoring and `onlyNewPosts: true` so your team never gets duplicate alerts.",
+        "height": 220,
+        "width": 460,
+        "color": 5
+      },
+      "id": "59ceaf63-1cb4-449f-9441-b17140e70348",
+      "name": "Sticky Note — Trigger & Apify Scrape",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        210,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 2: Score Gate & Alert\n- **Score >= 30?** drops low-intent chatter (raise to `50+` for stricter lead qualification).\n- **Send Slack Lead Alert** posts the post title, subreddit, buying-intent score, signals, and direct URL straight into your sales channel.",
+        "height": 200,
+        "width": 480,
+        "color": 6
+      },
+      "id": "45b0120a-f358-42db-9495-a2700738cd9b",
+      "name": "Sticky Note — Filter & Slack Delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        20
+      ]
     }
   ],
   "connections": {
-    "Every Hour": { "main": [[{ "node": "Scrape New High-Intent Reddit Leads", "type": "main", "index": 0 }]] },
-    "Scrape New High-Intent Reddit Leads": { "main": [[{ "node": "Score >= 30?", "type": "main", "index": 0 }]] },
-    "Score >= 30?": { "main": [[{ "node": "Send Slack Lead Alert", "type": "main", "index": 0 }], []] }
+    "Every Hour": {
+      "main": [
+        [
+          {
+            "node": "Scrape New High-Intent Reddit Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape New High-Intent Reddit Leads": {
+      "main": [
+        [
+          {
+            "node": "Score >= 30?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score >= 30?": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Lead Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
-  "meta": { "templateCredsSetupCompleted": true }
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
 }
