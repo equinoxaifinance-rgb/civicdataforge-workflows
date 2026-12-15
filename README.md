@@ -1,6 +1,18 @@
 # CivicDataForge Workflows & Apify MCP Starter Pack
 
-Free, production-ready **n8n JSON workflow templates** and **Apify MCP configs** for B2B lead generation, paid ad intelligence, Amazon FBA defect monitoring, and US public-record pipelines.
+Start with one source record before you connect a CRM. These integration examples are free to read and import. Hosted Actors and connected services can charge for use.
+
+## Which property records should I open first?
+
+| Question | Run this starter | What to check before acting |
+| --- | --- | --- |
+| Where has a permit just been issued? | [Permit Milestones](https://apify.com/civicdataforge/permit-milestone-leads) | Open `evidenceUrl` and check the issue date and scope. Keep `eventId` as the unique key so a second import won't create another task for the same event. |
+| Which buildings have outstanding issues? | [Property Violations](https://apify.com/civicdataforge/property-violations) | Filter to `OPEN`, group by address and retain each `violation_id`. Follow `source_url` before making a decision. Multiple violations can belong to one building. |
+| Is there a short-term rental record for this address? | [STR Permit Registry](https://apify.com/civicdataforge/str-permit-registry) | Compare the address and jurisdiction against the source. A match is evidence of a record, not a legal determination. No match does not establish that no permit is required. |
+
+**Try it without credentials for a CRM.** Open one Actor, check the prefilled input and current price, then run it once. Export the dataset as CSV. Open one source link and compare it with the row before connecting automation.
+
+In our December 15, 2026 starter tests we saw 13 distinct Brooklyn permit events, 10 open Chicago violation records and one Orlando registry match. These are separate searches, not a single joined list. Counts change with the sources; none of these results establishes purchase intent.
 
 ## 1-Click n8n Templates (`templates/`)
 Import any `.json` file directly into n8n (**Workflows → Import from File**) and connect native n8n Credentials:
