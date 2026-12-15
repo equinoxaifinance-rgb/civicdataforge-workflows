@@ -3,9 +3,9 @@
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\nEvery hour (or on manual run), this workflow calls CivicDataForge's Reddit Buying-Intent Scraper to monitor target subreddits for active buyer threads. Unlike generic templates that burn LLM tokens scoring every raw Reddit post, the Actor runs deterministic 0-100 intent scoring (`seeking_alternative`, `recommendation_request`, `competitor_churn`, `budget_mention`, `pain_complaint`), server-side watchlist deduplication (`onlyNewPosts`), and top-comment flattening before OpenAI ever runs.\n\nEmpty runs exit cleanly. Qualified threads are tiered into Hot (`>= 70`), Warm (`35-69`), or Low priority: Hot leads get a thread-grounded OpenAI reply draft, a Slack priority alert, and a Google Sheets CRM log; Warm leads log quietly to Google Sheets; failures alert Slack via `Error Trigger`.\n\n### Setup\n1. Create an Apify account and add an **HTTP Bearer Auth** credential in `Fetch New Buying-Intent Leads` (`Authorization: Bearer <APIFY_API_TOKEN>`). Raw scraping starts at `$0.90/1k` posts (`+$1.00/1k` with intent classification, zero start fee).\n2. Connect your **OpenAI**, **Slack**, and **Google Sheets** credentials.\n3. Edit `Workflow Configuration` for your `subreddits`, `queries`, score thresholds, `watchlistName`, and `slackChannel`.\n4. Pick your Google Sheet (`Leads` tab) in both Google Sheets nodes.\n\n### Customization\nSet `includeComments` to `false` for lighter runs, tune `hotLeadThreshold`, or swap `gpt-4o-mini` in `Draft Grounded Reply (OpenAI)`.",
-        "height": 640,
-        "width": 380,
+        "content": "### How it works\nEvery hour (or on manual run), this workflow calls CivicDataForge's Reddit Buying-Intent Scraper to monitor target subreddits for active buyer threads. Unlike generic templates that burn LLM tokens scoring every raw Reddit post, the Actor runs deterministic 0-100 intent scoring (`seeking_alternative`, `recommendation_request`, `competitor_churn`, `budget_mention`, `pain_complaint`), server-side watchlist deduplication (`onlyNewPosts`), and top-comment flattening before OpenAI ever runs.\n\nEmpty runs exit cleanly via the `No New Leads This Hour` branch. Qualified threads are tiered into Hot (`>= 70`), Warm (`35-69`), or Low priority: Hot leads get a thread-grounded OpenAI reply draft, a Slack priority alert, and a Google Sheets CRM log; Warm leads log quietly to Google Sheets; failures alert Slack via `Error Trigger`.\n\n### Setup\n1. Create an Apify account and add an **HTTP Bearer Auth** credential in `Fetch New Buying-Intent Leads` (`Authorization: Bearer <APIFY_API_TOKEN>`). Raw scraping starts at `$0.90/1k` posts (`+$1.00/1k` with intent classification, zero start fee).\n2. Connect your **OpenAI**, **Slack**, and **Google Sheets** credentials.\n3. Edit `Workflow Configuration` for your `subreddits`, `queries`, `timeRange`, `maxPostsPerSource`, score thresholds, `watchlistName`, and `slackChannel`.\n4. Pick your Google Sheet (`Leads` tab) in both Google Sheets nodes and set your ops channel (`#your-ops-alerts`) in `Notify Ops on Slack Error`.\n\n### Customization\nSet `includeComments` to `false` for lighter runs, tune `hotLeadThreshold`, or swap `gpt-4o-mini` in `Draft Grounded Reply (OpenAI)`.",
+        "height": 760,
+        "width": 390,
         "color": 1
       },
       "id": "note-overview-main",
@@ -13,15 +13,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -460,
-        80
+        -480,
+        60
       ]
     },
     {
       "parameters": {
-        "content": "## 1. Triggers & Central Config\nRuns hourly or manually for testing. Edit subreddits, queries, score thresholds, watchlist name, and Slack channel in one node.",
-        "height": 420,
-        "width": 580,
+        "content": "## 1. Triggers & Central Config\nRuns hourly or manually for testing. Edit subreddits, queries, lookback window, score thresholds, watchlist name, and Slack channel in one node.",
+        "height": 490,
+        "width": 600,
         "color": 7
       },
       "id": "note-stage-1-config",
@@ -30,14 +30,14 @@
       "typeVersion": 1,
       "position": [
         -40,
-        80
+        60
       ]
     },
     {
       "parameters": {
         "content": "## 2. Deterministic Pre-Score & Filter\nApify scores buyer intent (0-100) and skips already-seen threads before OpenAI spends a single token. Empty runs exit cleanly.",
-        "height": 420,
-        "width": 780,
+        "height": 490,
+        "width": 800,
         "color": 7
       },
       "id": "note-stage-2-scrape",
@@ -45,15 +45,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        580,
-        80
+        600,
+        60
       ]
     },
     {
       "parameters": {
         "content": "## 3. Priority Routing, AI Draft & CRM\nHot leads (>= 70) get a comment-grounded OpenAI reply draft, Slack alert, and Sheets row. Warm leads log quietly; low scores drop.",
-        "height": 580,
-        "width": 1020,
+        "height": 670,
+        "width": 1080,
         "color": 7
       },
       "id": "note-stage-3-route",
@@ -61,7 +61,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1400,
+        1440,
         20
       ]
     },
@@ -69,7 +69,7 @@
       "parameters": {
         "content": "## 4. Error Handling\nCatches Apify token, rate-limit, or downstream API failures and alerts Slack so nothing fails silently.",
         "height": 240,
-        "width": 580,
+        "width": 600,
         "color": 7
       },
       "id": "note-stage-4-errors",
@@ -78,7 +78,7 @@
       "typeVersion": 1,
       "position": [
         -40,
-        540
+        580
       ]
     },
     {
@@ -97,8 +97,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        20,
-        220
+        30,
+        210
       ]
     },
     {
@@ -108,7 +108,7 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        20,
+        30,
         380
       ]
     },
@@ -129,6 +129,18 @@
               "name": "queries",
               "value": "={{ ['looking for alternative to', 'recommend a tool', 'too expensive'] }}",
               "type": "array"
+            },
+            {
+              "id": "cfg-time-range",
+              "name": "timeRange",
+              "value": "day",
+              "type": "string"
+            },
+            {
+              "id": "cfg-max-posts",
+              "name": "maxPostsPerSource",
+              "value": 25,
+              "type": "number"
             },
             {
               "id": "cfg-min-score",
@@ -169,8 +181,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        300,
-        300
+        310,
+        295
       ]
     },
     {
@@ -190,7 +202,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  subreddits: $json.subreddits,\n  queries: $json.queries,\n  sort: 'new',\n  timeRange: 'day',\n  maxPostsPerSource: 25,\n  includeComments: $json.includeComments,\n  maxCommentsPerPost: 5,\n  classifyBuyingIntent: true,\n  minIntentScore: $json.minIntentScore,\n  watchlist: $json.watchlistName,\n  onlyNewPosts: true\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  subreddits: $json.subreddits,\n  queries: $json.queries,\n  sort: 'new',\n  timeRange: $json.timeRange || 'day',\n  maxPostsPerSource: Number($json.maxPostsPerSource || 25),\n  includeComments: $json.includeComments,\n  maxCommentsPerPost: 5,\n  classifyBuyingIntent: true,\n  minIntentScore: $json.minIntentScore,\n  watchlist: $json.watchlistName,\n  onlyNewPosts: true\n}) }}",
         "options": {
           "timeout": 120000
         }
@@ -199,9 +211,10 @@
       "name": "Fetch New Buying-Intent Leads",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
+      "alwaysOutputData": true,
       "position": [
-        640,
-        300
+        660,
+        295
       ],
       "credentials": {
         "httpBearerAuth": {
@@ -250,8 +263,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        900,
-        300
+        920,
+        295
       ]
     },
     {
@@ -263,8 +276,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1160,
-        220
+        1180,
+        210
       ]
     },
     {
@@ -274,8 +287,8 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1160,
-        390
+        1180,
+        395
       ]
     },
     {
@@ -344,8 +357,8 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        1460,
-        280
+        1500,
+        320
       ]
     },
     {
@@ -380,8 +393,8 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 1.8,
       "position": [
-        1740,
-        140
+        1760,
+        170
       ],
       "credentials": {
         "openAiApi": {
@@ -409,8 +422,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
       "position": [
-        1980,
-        140
+        2020,
+        170
       ],
       "credentials": {
         "slackOAuth2Api": {
@@ -550,8 +563,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2220,
-        140
+        2280,
+        170
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -691,8 +704,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1740,
-        330
+        1760,
+        360
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -708,8 +721,8 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1740,
-        490
+        1760,
+        530
       ]
     },
     {
@@ -719,8 +732,8 @@
       "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
       "position": [
-        20,
-        650
+        30,
+        690
       ]
     },
     {
@@ -732,7 +745,7 @@
         "channelId": {
           "__rl": true,
           "mode": "name",
-          "value": "#ops-alerts"
+          "value": "#your-ops-alerts"
         },
         "text": "=⚠️ *Reddit Buying-Intent Radar Failed*\n*Workflow:* {{ $json.workflow?.name || 'Reddit Buying-Intent Lead Radar' }}\n*Node:* {{ $json.execution?.lastNodeExecuted || 'Unknown node' }}\n*Error:* {{ $json.execution?.error?.message || 'Check execution logs' }}\n*Execution URL:* {{ $json.execution?.url || 'N/A' }}",
         "otherOptions": {}
@@ -742,8 +755,8 @@
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
       "position": [
-        300,
-        650
+        310,
+        690
       ],
       "credentials": {
         "slackOAuth2Api": {
