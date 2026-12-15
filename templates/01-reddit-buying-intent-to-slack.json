@@ -127,7 +127,7 @@
             {
               "id": "cfg-queries",
               "name": "queries",
-              "value": "={{ ['looking for alternative to', 'recommend a tool', 'too expensive'] }}",
+              "value": "={{ [] }}",
               "type": "array"
             },
             {
@@ -196,7 +196,7 @@
           "parameters": [
             {
               "name": "timeout",
-              "value": "120"
+              "value": "180"
             }
           ]
         },
@@ -204,7 +204,7 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({\n  subreddits: $json.subreddits,\n  queries: $json.queries,\n  sort: 'new',\n  timeRange: $json.timeRange || 'day',\n  maxPostsPerSource: Number($json.maxPostsPerSource || 25),\n  includeComments: $json.includeComments,\n  maxCommentsPerPost: 5,\n  classifyBuyingIntent: true,\n  minIntentScore: $json.minIntentScore,\n  watchlist: $json.watchlistName,\n  onlyNewPosts: true\n}) }}",
         "options": {
-          "timeout": 120000
+          "timeout": 180000
         }
       },
       "id": "apify-reddit-fetch",
@@ -414,7 +414,7 @@
           "mode": "name",
           "value": "={{ $('Workflow Configuration').first().json.slackChannel }}"
         },
-        "text": "=🔥 *HOT Reddit Buying-Intent Lead ({{ $('Score Tier & Format Context').item.json.intentScore }}/100)*\n*Subreddit:* r/{{ $('Score Tier & Format Context').item.json.subreddit }} | *Signals:* {{ $('Score Tier & Format Context').item.json.intentTypesText }}\n*Title:* {{ $('Score Tier & Format Context').item.json.title }}\n*Matched Phrases:* {{ $('Score Tier & Format Context').item.json.matchedPhrasesText }}\n*Thread:* {{ $('Score Tier & Format Context').item.json.permalink }}\n\n*Suggested Helpful Reply Draft:*\n> {{ $json.message?.content || $json.choices?.[0]?.message?.content || 'Review thread directly to reply.' }}",
+        "text": "=🔥 *HOT Reddit Buying-Intent Lead ({{ $('Score Tier & Format Context').item.json.intentScore }}/100)*\n*Subreddit:* r/{{ $('Score Tier & Format Context').item.json.subreddit }} | *Signals:* {{ $('Score Tier & Format Context').item.json.intentTypesText }}\n*Title:* {{ $('Score Tier & Format Context').item.json.title }}\n*Matched Phrases:* {{ $('Score Tier & Format Context').item.json.matchedPhrasesText }}\n*Thread:* {{ $('Score Tier & Format Context').item.json.permalink }}\n\n*Suggested Helpful Reply Draft:*\n> {{ $json.message?.content || $json.choices?.[0]?.message?.content || $json.text || $json.content || 'Review thread directly to reply.' }}",
         "otherOptions": {}
       },
       "id": "slack-hot-alert",
@@ -457,7 +457,7 @@
             "subreddit": "={{ $('Score Tier & Format Context').item.json.subreddit }}",
             "title": "={{ $('Score Tier & Format Context').item.json.title }}",
             "permalink": "={{ $('Score Tier & Format Context').item.json.permalink }}",
-            "draftReply": "={{ $('Draft Grounded Reply (OpenAI)').item.json.message?.content || '' }}",
+            "draftReply": "={{ $('Draft Grounded Reply (OpenAI)').item.json.message?.content || $('Draft Grounded Reply (OpenAI)').item.json.choices?.[0]?.message?.content || $('Draft Grounded Reply (OpenAI)').item.json.text || $('Draft Grounded Reply (OpenAI)').item.json.content || '' }}",
             "status": "Hot - Needs Reply",
             "loggedAt": "={{ $('Score Tier & Format Context').item.json.loggedAt }}"
           },
