@@ -15,7 +15,7 @@ if (!TOKEN) {
 
 const CHECKS = [
   { slug: 'civicdataforge~amazon-review-defect-alerts', input: { asins: ['B09G9FPHY6'], marketplace: 'US', watchlist: 'aqs-health', maxReviewsPerAsin: 10 } },
-  { slug: 'civicdataforge~reddit-buying-intent-fast-scraper', input: { subreddits: ['smallbusiness'], queries: ['recommend'], maxPostsPerSource: 3 } },
+  { slug: 'civicdataforge~reddit-buying-intent-fast-scraper', input: { subreddits: ['smallbusiness'], maxPostsPerSource: 5, minIntentScore: 0 } },
   { slug: 'civicdataforge~linkedin-ad-change-watch', input: { keyword: 'hubspot', maxAds: 3, mode: 'all' } },
   { slug: 'civicdataforge~google-ads-transparency-all-in', input: { domains: ['hubspot.com'], region: '2840', maxAdsPerTarget: 3 } },
   { slug: 'civicdataforge~bulk-email-verifier-deliverability', input: { emails: ['support@apify.com'] } },
